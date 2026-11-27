@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Bol Khata: voice-first udhaar ledger for kirana shops. Speak the entry, both sides confirm.">
+  <title>Bol Khata · बोल खाता</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/martian-mono-latin-13.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- AUTH -->
+  <section id="view-auth" class="view auth" hidden>
+    <div class="auth-card">
+      <div class="row-between">
+        <div class="brand-lg"><img class="logo" src="/icon.svg" alt="" width="52" height="52"><h1>Bol Khata <small>बोल खाता</small></h1></div>
+        <select id="auth-lang" class="lang-mini" aria-label="Language / भाषा"></select>
+      </div>
+      <p class="tagline" data-i18n="tagline"></p>
+      <button class="btn ghost small help-open" type="button" data-help data-i18n="helpBtn"></button>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-login" aria-selected="true" data-auth-tab="login" data-i18n="tabLogin"></button>
+        <button role="tab" id="tab-register" aria-selected="false" data-auth-tab="register" data-i18n="tabRegister"></button>
+      </div>
+      <form id="form-login" class="form" autocomplete="on" novalidate>
+        <label><span data-i18n="phone"></span><input name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="98XXXXXXXX"></label>
+        <label><span data-i18n="pin"></span><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required data-i18n-ph="pinPh"></label>
+        <button class="btn primary big" type="submit" data-i18n="btnLogin"></button>
+      </form>
+      <form id="form-register" class="form" autocomplete="on" novalidate hidden>
+        <label><span data-i18n="shopName"></span><input name="shop_name" maxlength="60" required data-i18n-ph="shopPh"></label>
+        <label><span data-i18n="ownerName"></span><input name="owner_name" maxlength="60" required autocomplete="name" data-i18n-ph="ownerPh"></label>
+        <label><span data-i18n="phone"></span><input name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="10" required placeholder="98XXXXXXXX"></label>
+        <label><span data-i18n="choosePin"></span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required data-i18n-ph="pinPh"></label>
+        <label><span data-i18n="upi"></span><input name="upi_id" autocapitalize="off" placeholder="name@okaxis"></label>
+        <button class="btn primary big" type="submit" data-i18n="btnCreate"></button>
+      </form>
+      <p class="form-error" id="auth-error" role="alert"></p>
+      <p class="fineprint" data-i18n="fineprint"></p>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="shop">
+        <strong id="shop-name">Shop</strong>
+        <span id="mode-badge" class="badge" title="Voice understanding mode">…</span>
+      </div>
+      <div class="top-actions">
+        <label class="sr-only" for="lang-select" data-i18n="language"></label>
+        <select id="lang-select"></select>
+        <button id="btn-logout" class="btn ghost small" type="button" data-i18n="logout"></button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- HOME -->
+      <section id="view-home" class="view" hidden>
+        <div class="summary">
+          <button class="help-key" type="button" data-help data-i18n-aria="helpBtn">?</button>
+          <div class="summary-main"><span data-i18n="statDue"></span><b id="stat-due">₹0</b></div>
+          <dl class="summary-today">
+            <div><dt data-i18n="statGiven"></dt><dd id="stat-given">₹0</dd></div>
+            <div><dt data-i18n="statReceived"></dt><dd id="stat-received">₹0</dd></div>
+          </dl>
+        </div>
+
+        <div id="card" class="card" hidden aria-live="assertive"></div>
+
+        <h2 class="section-title" data-i18n="recent"></h2>
+        <ul id="recent" class="entries"></ul>
+        <details class="help">
+          <summary data-i18n="help"></summary>
+          <ul>
+            <li data-i18n="ex1"></li>
+            <li data-i18n="ex2"></li>
+            <li data-i18n="ex3"></li>
+            <li data-i18n="ex4"></li>
+            <li data-i18n="ex5"></li>
+            <li data-i18n="ex6"></li>
+            <li data-i18n="ex7"></li>
+          </ul>
+          <p id="help-note" class="muted" data-i18n="exNote" hidden></p>
+        </details>
+        <!-- push-to-talk dock, pinned above the bottom nav -->
+        <div class="dock">
+          <p id="status" class="status" aria-live="polite" data-i18n="hint"></p>
+          <p id="transcript" class="transcript" aria-live="polite"></p>
+          <div class="quick">
+            <button id="btn-tap" class="btn ghost" type="button" data-i18n="tapMode"></button>
+            <button id="btn-later" class="btn ghost" type="button" data-i18n="later"></button>
+            <button id="btn-stop" class="btn ghost" type="button" hidden data-i18n="stop"></button>
+          </div>
+          <div id="level" class="level" aria-hidden="true"><i></i></div>
+          <button id="mic" class="mic" type="button" data-i18n-aria="micIdle">
+            <svg class="icon mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+            <span id="mic-label" class="mic-label" data-i18n="micIdle"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- BAAKI -->
+      <section id="view-baaki" class="view" hidden>
+        <div class="row-between view-head">
+          <h2 data-i18n="baakiTitle"></h2>
+          <button id="btn-add-customer" class="btn primary small" type="button" data-i18n="addCustomer"></button>
+        </div>
+        <input id="search" class="search" type="search" data-i18n-ph="search" data-i18n-aria="search">
+        <ul id="customer-list" class="customers"></ul>
+        <form id="form-customer" class="form card" hidden>
+          <h3 data-i18n="newCustomer"></h3>
+          <label><span data-i18n="name"></span><input name="name" maxlength="60" required></label>
+          <label><span data-i18n="nicknames"></span><input name="aliases" data-i18n-ph="aliasPh"></label>
+          <label><span data-i18n="mobileWa"></span><input name="phone" inputmode="numeric" maxlength="10"></label>
+          <label><span data-i18n="language"></span><select name="lang" id="customer-lang"></select></label>
+          <div class="row"><button class="btn primary" type="submit" data-i18n="save"></button><button class="btn ghost" type="button" id="btn-cancel-customer" data-i18n="cancel"></button></div>
+        </form>
+      </section>
+
+      <!-- CUSTOMER DETAIL -->
+      <section id="view-customer" class="view" hidden>
+        <button class="btn ghost small back" type="button" data-nav="baaki" data-i18n="back"></button>
+        <div id="customer-head" class="customer-head"></div>
+        <div class="row">
+          <button id="btn-speak-balance" class="btn ghost" type="button" data-i18n="speakBal"></button>
+        </div>
+        <div id="reminder" class="card" hidden></div>
+        <h2 class="section-title" data-i18n="history"></h2>
+        <ul id="customer-entries" class="entries"></ul>
+      </section>
+
+      <!-- PENDING -->
+      <section id="view-pending" class="view" hidden>
+        <h2 data-i18n="pendingTitle"></h2>
+        <p class="muted" data-i18n="pendingHelp"></p>
+        <ul id="pending-list" class="entries"></ul>
+      </section>
+    </main>
+
+    <nav class="bottomnav" aria-label="Main">
+      <button data-nav="home" aria-current="page"><span class="nav-ico"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><i data-i18n="navSpeak"></i></button>
+      <button data-nav="baaki"><span class="nav-ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6M9 10.5h6"/></svg></span><i data-i18n="navDues"></i></button>
+      <button data-nav="pending"><span class="nav-ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><i data-i18n="navPending"></i> <b id="pending-count" class="count" hidden>0</b></button>
+    </nav>
+  </div>
+
+  <!-- TAP MODE -->
+  <div id="tapmode" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tap-title">
+    <div class="sheet">
+      <div class="row-between"><h2 id="tap-title" data-i18n="tapMode"></h2><button class="btn ghost small" type="button" data-tap="close" aria-label="Close">✕</button></div>
+      <div class="seg" role="radiogroup">
+        <button type="button" data-tap-type="udhaar" aria-checked="true" role="radio" data-i18n="udhaar"></button>
+        <button type="button" data-tap-type="payment" aria-checked="false" role="radio" data-i18n="jama"></button>
+      </div>
+      <div id="tap-letters" class="letters"></div>
+      <div id="tap-customers" class="chips"></div>
+      <div id="tap-amount" class="amount-display">₹0</div>
+      <div class="quick-amts" id="tap-quick"></div>
+      <div class="keypad" id="tap-keys"></div>
+      <button class="btn primary big" type="button" data-tap="ok" id="tap-ok" disabled data-i18n="sahiHai"></button>
+    </div>
+  </div>
+
+  <!-- FIRST RUN: language, then guide -->
+  <dialog id="welcome" class="welcome" aria-label="Bol Khata">
+    <div id="ob-lang">
+      <div class="brand-lg"><img class="logo" src="/icon.svg" alt="" width="52" height="52"><h2>अपनी भाषा चुनें<br><small>Choose your language</small></h2></div>
+      <div id="ob-langs" class="ob-langs"></div>
+    </div>
+    <div id="ob-guide" hidden>
+      <div class="row-between"><span id="ob-count" class="muted"></span><button class="btn ghost small" type="button" data-ob="skip" data-i18n="obSkip"></button></div>
+      <div id="ob-body" class="ob-body" aria-live="polite"></div>
+      <div class="ob-nav"><button class="btn ghost" type="button" data-ob="back"></button><button class="btn primary" type="button" data-ob="next"></button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Rasid (receipt tape)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* A · RASID — the counter's thermal receipt roll + a Casio calculator display.
+     Monochrome ink on white, one signal colour only while the mic is live. */
+  :root {
+    --bg: oklch(0.93 0 0);
+    --paper: oklch(0.995 0 0);
+    --ink: oklch(0.17 0 0);
+    --ink-2: oklch(0.42 0 0);
+    --hair: oklch(0.82 0 0);
+    --signal: oklch(0.70 0.19 142);   /* live mic only */
+    --jama: oklch(0.45 0.13 150);
+    --flag: oklch(0.50 0.16 40);
+    --num: "Martian Mono", ui-monospace, monospace;
+    --txt: "Hind", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: oklch(0.86 0 0); font-family: var(--txt); color: var(--ink); display: flex; gap: 28px; padding: 28px; flex-wrap: wrap; justify-content: center; }
+  .phone { width: 390px; height: 844px; background: var(--bg); border-radius: 36px; overflow: hidden; position: relative; display: flex; flex-direction: column; box-shadow: 0 30px 80px oklch(0 0 0 / .25); }
+
+  /* calculator display */
+  .lcd { background: var(--ink); color: var(--paper); padding: 46px 20px 18px; }
+  .lcd .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
+  .lcd .shop { font-weight: 600; }
+  .lcd .mode { font: 600 11px var(--num); letter-spacing: .02em; opacity: .7; }
+  .lcd .total { font: 800 44px/1 var(--num); letter-spacing: -0.04em; margin: 18px 0 6px; }
+  .lcd .total small { font: 500 15px var(--txt); letter-spacing: 0; opacity: .7; display: block; margin-bottom: 6px; }
+  .lcd .today { display: flex; gap: 22px; font: 600 14px var(--num); }
+  .lcd .today span { opacity: .6; font: 500 13px var(--txt); margin-right: 6px; }
+
+  /* receipt tape */
+  .tape { flex: 1; overflow: hidden; padding: 0 14px; }
+  .roll {
+    background: var(--paper); padding: 14px 16px 22px;
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, radial-gradient(7px at 50% 100%, #0000 98%, #000) bottom / 14px 7px repeat-x;
+            mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, radial-gradient(7px at 50% 100%, #0000 98%, #000) bottom / 14px 7px repeat-x;
+  }
+  .tape-h { display: flex; justify-content: space-between; font: 600 11px var(--num); color: var(--ink-2); padding: 6px 0 10px; border-bottom: 1px dashed var(--hair); }
+  .line { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px dashed var(--hair); }
+  .line b { font-size: 18px; font-weight: 600; }
+  .line .amt { font: 800 20px var(--num); letter-spacing: -0.02em; text-align: right; }
+  .line .amt.jama { color: var(--jama); }
+  .line .meta { font-size: 14px; color: var(--ink-2); }
+  .line .ok { font: 600 12px var(--num); text-align: right; color: var(--ink-2); }
+  .line .ok.flag { color: var(--flag); }
+
+  /* push-to-talk bar */
+  .ptt { padding: 14px 14px 18px; background: var(--bg); }
+  .hint { text-align: center; font-size: 15px; color: var(--ink-2); margin: 0 0 10px; }
+  .bar { height: 92px; border-radius: 22px; background: var(--ink); color: var(--paper); display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 22px; font-weight: 700; }
+  .bar svg { width: 30px; height: 30px; }
+  .bar.live { background: var(--signal); color: var(--ink); }
+  .wave { display: flex; gap: 4px; align-items: center; height: 36px; }
+  .wave i { width: 5px; border-radius: 3px; background: var(--ink); }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; font-size: 15px; font-weight: 600; text-align: center; color: var(--ink-2); }
+  .tabs .on { color: var(--ink); text-decoration: underline 3px; text-underline-offset: 8px; }
+
+  /* confirm slip */
+  .slip { background: var(--paper); margin: 18px 14px 0; padding: 20px 18px 26px; border-top: 2px solid var(--ink); }
+  .slip .q { font: 600 12px var(--num); color: var(--ink-2); }
+  .slip .who { font-size: 26px; font-weight: 700; margin: 14px 0 2px; }
+  .slip .big { font: 800 64px/1 var(--num); letter-spacing: -0.05em; margin: 8px 0; }
+  .slip .words { font-size: 17px; color: var(--ink-2); }
+  .slip .heard { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--hair); font-size: 16px; }
+  .slip .heard span { font: 600 11px var(--num); color: var(--ink-2); display: block; margin-bottom: 4px; }
+  .ask { margin: 14px 14px 0; font-size: 19px; font-weight: 600; text-align: center; }
+  .yn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; margin-top: auto; }
+  .yn div { height: 84px; border-radius: 20px; display: grid; place-items: center; font-size: 22px; font-weight: 700; }
+  .yn .y { background: var(--ink); color: var(--paper); }
+  .yn .n { border: 2px solid var(--ink); }
+</style>
+</head>
+<body>
+  <!-- HOME -->
+  <div class="phone">
+    <div class="lcd">
+      <div class="row"><span class="shop">Sharma General Store</span><span class="mode">OFFLINE · हिंदी</span></div>
+      <div class="total"><small>कुल बाकी</small>₹12,450</div>
+      <div class="today"><div><span>आज उधार</span>1,850</div><div><span>आज जमा</span>600</div></div>
+    </div>
+    <div class="tape">
+      <div class="roll">
+        <div class="tape-h"><span>27-11-2026</span><span>हाल की एंट्री</span></div>
+        <div class="line"><b>रमेश शर्मा</b><span class="amt">+450</span><span class="meta">उधार · आटा, तेल · 2 मिनट</span><span class="ok">✓ दोनों ने माना</span></div>
+        <div class="line"><b>मुरुगन</b><span class="amt jama">−200</span><span class="meta">जमा · 14 मिनट</span><span class="ok flag">! पुष्टि नहीं</span></div>
+        <div class="line"><b>सुनीता पाटिल</b><span class="amt">+1,200</span><span class="meta">उधार · चावल · 1 घंटा</span><span class="ok">✓ दोनों ने माना</span></div>
+        <div class="line"><b>इमरान खान</b><span class="amt jama">−400</span><span class="meta">जमा · 2 घंटे</span><span class="ok">✓ दोनों ने माना</span></div>
+      </div>
+    </div>
+    <div class="ptt">
+      <p class="hint">“रमेश जी ने 450 का सामान लिया”</p>
+      <div class="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>दबाकर बोलिए</div>
+      <div class="tabs"><span class="on">बोलो</span><span>बाकी</span><span>बाद में · 1</span></div>
+    </div>
+  </div>
+
+  <!-- CONFIRM -->
+  <div class="phone">
+    <div class="lcd" style="padding-bottom:14px">
+      <div class="row"><span class="shop">Sharma General Store</span><span class="mode">सुन रहे हैं…</span></div>
+    </div>
+    <div class="slip">
+      <div class="q">पक्का करें · 1 / 2 · दुकानदार</div>
+      <div class="who">रमेश शर्मा</div>
+      <div class="big">₹450</div>
+      <div class="words">उधार · चार सौ पचास रुपये</div>
+      <div class="heard"><span>सुना</span>“रमेश जी ने 450 का सामान लिया, उधार लिख दो”</div>
+    </div>
+    <p class="ask">सही है? “हाँ” बोलिए</p>
+    <div class="ptt" style="padding-bottom:0">
+      <div class="bar live"><div class="wave"><i style="height:10px"></i><i style="height:22px"></i><i style="height:34px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:12px"></i><i style="height:24px"></i></div>सुन रहे हैं</div>
+    </div>
+    <div class="yn"><div class="y">हाँ, सही</div><div class="n">नहीं</div></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Baat-cheet (conversation)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* C · BAAT-CHEET — the khata as a conversation. Shopkeeper speaks, khata answers with a slip.
+     Restrained: white + ink, one accent = Reynolds ballpoint blue (the pen khatas are written with). */
+  :root {
+    --bg: oklch(0.985 0 0);
+    --ink: oklch(0.2 0.01 264);
+    --ink-2: oklch(0.47 0.015 264);
+    --hair: oklch(0.9 0.008 264);
+    --pen: oklch(0.44 0.19 264);
+    --pen-soft: oklch(0.95 0.025 264);
+    --jama: oklch(0.46 0.12 155);
+    --flag: oklch(0.52 0.15 45);
+    --f: "Mukta", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: oklch(0.9 0.01 264); font-family: var(--f); color: var(--ink); display: flex; gap: 28px; padding: 28px; flex-wrap: wrap; justify-content: center; }
+  .phone { width: 390px; height: 844px; background: var(--bg); border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; }
+
+  .head { padding: 44px 18px 12px; border-bottom: 1px solid var(--hair); background: var(--bg); }
+  .head .r { display: flex; justify-content: space-between; align-items: center; }
+  .head b { font-size: 19px; }
+  .head .lang { font-size: 15px; color: var(--pen); font-weight: 600; }
+  .strip { display: flex; gap: 18px; margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+  .strip strong { color: var(--ink); font-size: 18px; font-weight: 800; }
+
+  .thread { flex: 1; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; justify-content: flex-end; }
+  .day { align-self: center; font-size: 13px; color: var(--ink-2); background: var(--pen-soft); padding: 2px 10px; border-radius: 99px; }
+  .me { align-self: flex-end; max-width: 82%; background: var(--pen); color: oklch(0.99 0 0); padding: 10px 14px; border-radius: 20px 20px 6px 20px; font-size: 17px; line-height: 1.35; }
+  .me small { display: block; opacity: .75; font-size: 12px; margin-top: 2px; text-align: right; }
+  .slip { align-self: flex-start; width: 82%; background: oklch(1 0 0); border: 1px solid var(--hair); border-radius: 20px 20px 20px 6px; padding: 12px 14px; }
+  .slip .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .slip b { font-size: 18px; }
+  .slip .amt { font-size: 24px; font-weight: 800; }
+  .slip .amt.j { color: var(--jama); }
+  .slip .m { font-size: 14px; color: var(--ink-2); }
+  .slip .st { font-size: 13px; font-weight: 600; color: var(--jama); margin-top: 4px; }
+  .slip .st.f { color: var(--flag); }
+
+  .dock { padding: 10px 14px 12px; display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--hair); }
+  .say { flex: 1; height: 72px; border-radius: 36px; background: var(--pen); color: oklch(0.99 0 0); display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 21px; font-weight: 700; }
+  .say svg, .kb svg { width: 28px; height: 28px; }
+  .kb { width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--hair); display: grid; place-items: center; color: var(--ink); }
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px 0 20px; font-size: 15px; font-weight: 600; text-align: center; color: var(--ink-2); }
+  .nav .on { color: var(--pen); }
+
+  /* confirm state inside the thread */
+  .ask { align-self: flex-start; width: 88%; background: oklch(1 0 0); border: 2px solid var(--pen); border-radius: 22px 22px 22px 6px; padding: 14px 16px 16px; }
+  .ask .t { font-size: 14px; font-weight: 600; color: var(--pen); }
+  .ask .who { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .ask .big { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+  .ask .w { font-size: 15px; color: var(--ink-2); }
+  .chips { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 14px; }
+  .chips div { height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 19px; font-weight: 700; }
+  .chips .y { background: var(--pen); color: oklch(0.99 0 0); }
+  .chips .n { border: 2px solid var(--hair); }
+  .live { flex: 1; height: 72px; border-radius: 36px; background: var(--pen-soft); color: var(--pen); display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 19px; font-weight: 700; }
+  .live i { width: 12px; height: 12px; border-radius: 50%; background: var(--pen); box-shadow: 0 0 0 6px oklch(0.44 0.19 264 / .18); }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="head">
+      <div class="r"><b>Sharma General Store</b><span class="lang">हिंदी ▾</span></div>
+      <div class="strip"><span>बाकी <strong>₹12,450</strong></span><span>आज उधार <strong>₹1,850</strong></span><span>जमा <strong>₹600</strong></span></div>
+    </div>
+    <div class="thread">
+      <span class="day">आज</span>
+      <div class="me">मुरुगन ने 200 जमा किए<small>11:42</small></div>
+      <div class="slip"><div class="top"><b>मुरुगन</b><span class="amt j">−₹200</span></div><div class="m">जमा · बाकी अब ₹0</div><div class="st f">! ग्राहक ने पुष्टि नहीं की</div></div>
+      <div class="me">रमेश जी ने 450 का आटा तेल लिया, उधार लिख दो<small>11:58</small></div>
+      <div class="slip"><div class="top"><b>रमेश शर्मा</b><span class="amt">+₹450</span></div><div class="m">उधार · आटा, तेल · बाकी अब ₹2,150</div><div class="st">✓ दोनों ने माना</div></div>
+    </div>
+    <div class="dock">
+      <div class="say"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>बोलिए</div>
+      <div class="kb" aria-label="टाइप करें"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></div>
+    </div>
+    <div class="nav"><span class="on">बोलो</span><span>बाकी</span><span>बाद में · 1</span></div>
+  </div>
+
+  <div class="phone">
+    <div class="head">
+      <div class="r"><b>Sharma General Store</b><span class="lang">हिंदी ▾</span></div>
+      <div class="strip"><span>बाकी <strong>₹12,450</strong></span><span>आज उधार <strong>₹1,850</strong></span><span>जमा <strong>₹600</strong></span></div>
+    </div>
+    <div class="thread">
+      <div class="slip"><div class="top"><b>मुरुगन</b><span class="amt j">−₹200</span></div><div class="m">जमा · बाकी अब ₹0</div></div>
+      <div class="me">सुनीता ताई ने 1200 का चावल लिया<small>12:10</small></div>
+      <div class="ask">
+        <div class="t">पक्का करें · दुकानदार</div>
+        <div class="who">सुनीता पाटिल</div>
+        <div class="big">₹1,200</div>
+        <div class="w">उधार · एक हज़ार दो सौ रुपये · चावल</div>
+        <div class="chips"><div class="y">हाँ, सही है</div><div class="n">नहीं</div></div>
+      </div>
+    </div>
+    <div class="dock"><div class="live"><i></i>“हाँ” सुन रहे हैं…</div></div>
+    <div class="nav"><span class="on">बोलो</span><span>बाकी</span><span>बाद में · 1</span></div>
+  </div>
+</body>
+</html>

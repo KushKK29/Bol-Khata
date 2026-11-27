@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Signal (kaali-peeli)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+  /* B · SIGNAL — Mumbai kaali-peeli taxi yellow + black, Braun calculator buttons.
+     Drenched top half that survives direct sunlight; the spoken sentence is the headline. */
+  :root {
+    --y: oklch(0.89 0.17 96);
+    --y-2: oklch(0.83 0.17 90);
+    --k: oklch(0.16 0.01 90);
+    --k-2: oklch(0.38 0.03 90);
+    --w: oklch(0.99 0.004 96);
+    --hair: oklch(0.86 0.02 96);
+    --jama: oklch(0.42 0.12 155);
+    --flag: oklch(0.50 0.17 35);
+    --f: "Anek Latin", "Anek Devanagari", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: oklch(0.3 0.01 90); font-family: var(--f); color: var(--k); display: flex; gap: 28px; padding: 28px; flex-wrap: wrap; justify-content: center; }
+  .phone { width: 390px; height: 844px; background: var(--w); border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; }
+
+  .top { background: var(--y); padding: 44px 22px 0; position: relative; }
+  .bar { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; }
+  .lang { border: 2px solid var(--k); border-radius: 99px; padding: 4px 12px; font-size: 14px; }
+  .sum { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 18px; }
+  .sum .lbl { font-size: 15px; font-weight: 600; }
+  .sum .tot { font-size: 54px; font-weight: 800; font-stretch: 85%; line-height: .95; letter-spacing: -0.02em; }
+  .sum .side { text-align: right; font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .sum .side b { font-stretch: 85%; font-size: 19px; }
+  .say { font-size: 30px; font-weight: 700; font-stretch: 90%; line-height: 1.15; margin: 26px 0 0; padding-bottom: 86px; text-wrap: balance; }
+  .say small { display: block; font-size: 15px; font-weight: 600; font-stretch: 100%; margin-bottom: 6px; color: var(--k-2); }
+  .mic { position: absolute; left: 50%; bottom: -66px; transform: translateX(-50%); width: 132px; height: 132px; border-radius: 50%; background: var(--k); color: var(--y); display: grid; place-items: center; box-shadow: 0 0 0 8px var(--w); }
+  .mic svg { width: 52px; height: 52px; }
+  .tap-hint { text-align: center; font-size: 17px; font-weight: 700; margin: 76px 0 6px; }
+  .alt { display: flex; justify-content: center; gap: 10px; }
+  .alt span { border: 2px solid var(--k); border-radius: 14px; padding: 10px 16px; font-weight: 700; font-size: 16px; }
+
+  .list { margin: 16px 18px 0; flex: 1; overflow: hidden; }
+  .list h3 { font-size: 15px; margin: 0 0 4px; color: var(--k-2); }
+  .it { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-top: 2px solid var(--k); }
+  .it b { font-size: 19px; display: block; }
+  .it span { font-size: 14px; color: var(--k-2); }
+  .it .a { font-size: 26px; font-weight: 800; font-stretch: 85%; }
+  .it .a.j { color: var(--jama); }
+  .nav { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--k); }
+  .nav div { padding: 16px 0 22px; text-align: center; font-weight: 700; font-size: 16px; }
+  .nav .on { background: var(--k); color: var(--y); }
+
+  /* confirm: the whole screen goes yellow */
+  .confirm { background: var(--y); padding: 44px 22px 22px; flex: 1; display: flex; flex-direction: column; }
+  .step { display: flex; gap: 6px; }
+  .step i { height: 6px; flex: 1; border-radius: 3px; background: var(--k); }
+  .step i + i { background: oklch(0.16 0.01 90 / .2); }
+  .confirm .who { font-size: 28px; font-weight: 700; margin-top: 30px; }
+  .confirm .big { font-size: 112px; font-weight: 800; font-stretch: 78%; line-height: .9; letter-spacing: -0.03em; margin: 6px 0; }
+  .confirm .tag { display: inline-block; background: var(--k); color: var(--y); font-weight: 700; padding: 4px 12px; border-radius: 8px; font-size: 18px; }
+  .confirm .words { font-size: 18px; font-weight: 600; margin-top: 10px; }
+  .confirm .q { font-size: 24px; font-weight: 700; margin-top: auto; text-wrap: balance; }
+  .listen { display: flex; align-items: center; gap: 10px; font-weight: 700; margin: 12px 0 16px; }
+  .listen i { width: 14px; height: 14px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 6px oklch(0.16 0.01 90 / .15); }
+  .yn { display: grid; gap: 10px; }
+  .yn div { height: 78px; border-radius: 18px; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+  .yn .y { background: var(--k); color: var(--y); }
+  .yn .n { border: 3px solid var(--k); }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="top">
+      <div class="bar"><span>Sharma General Store</span><span class="lang">हिंदी</span></div>
+      <div class="sum">
+        <div><div class="lbl">कुल बाकी</div><div class="tot">₹12,450</div></div>
+        <div class="side">आज उधार <b>₹1,850</b><br>आज जमा <b>₹600</b></div>
+      </div>
+      <p class="say"><small>ऐसे बोलिए</small>“रमेश जी ने 450 का सामान लिया, उधार लिख दो”</p>
+      <div class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>
+    </div>
+    <div class="tap-hint">टैप करके बोलिए</div>
+    <div class="alt"><span>टाइप करें</span><span>बाद में</span></div>
+    <div class="list">
+      <h3>अभी लिखा</h3>
+      <div class="it"><div><b>रमेश शर्मा</b><span>उधार · आटा, तेल · ✓ दोनों ने माना</span></div><div class="a">+450</div></div>
+      <div class="it"><div><b>मुरुगन</b><span>जमा · ! पुष्टि नहीं</span></div><div class="a j">−200</div></div>
+      <div class="it"><div><b>सुनीता पाटिल</b><span>उधार · चावल · ✓</span></div><div class="a">+1,200</div></div>
+    </div>
+    <div class="nav"><div class="on">बोलो</div><div>बाकी</div><div>बाद में · 1</div></div>
+  </div>
+
+  <div class="phone">
+    <div class="confirm">
+      <div class="step"><i></i><i></i></div>
+      <div class="who">रमेश शर्मा</div>
+      <div class="big">₹450</div>
+      <div><span class="tag">उधार</span></div>
+      <div class="words">चार सौ पचास रुपये · आटा, तेल</div>
+      <div class="q">सही है? “हाँ” बोलिए या दबाइए</div>
+      <div class="listen"><i></i>सुन रहे हैं…</div>
+      <div class="yn"><div class="y">हाँ, सही है</div><div class="n">नहीं</div></div>
+    </div>
+  </div>
+</body>
+</html>

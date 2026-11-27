@@ -1,0 +1,16 @@
+{
+  "name": "bol-khata",
+  "version": "1.0.0",
+  "description": "Voice-first udhaar (credit) ledger for kirana shopkeepers",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node --watch --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
